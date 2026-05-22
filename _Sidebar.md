@@ -16,6 +16,10 @@
 - **[Troubleshooting](Troubleshooting)**
 - **[FAQ](FAQ)**
 
+### 🔒 Security
+
+- **[Security hardening](Security-hardening)**
+
 ### 🤝 Community
 
 - **[Contributing & community](Contributing-and-community)**
