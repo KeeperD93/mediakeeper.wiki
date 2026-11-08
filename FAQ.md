@@ -12,11 +12,9 @@ Quick answers. If you don't see your question, try [[Troubleshooting]] for probl
 
 **No.** MediaKeeper is a *companion*. It needs an existing Emby instance to be useful. Think of it as an admin back-office and a viewer portal that sits in front of your Emby server.
 
-### Does it work with Jellyfin or Plex?
+### Does it work with other media servers?
 
-Currently **Emby only**. Jellyfin is API-compatible enough that some flows would work, but it isn't a supported target — you'd hit edge cases on the streaming integration, the watchlist scan and the deep-links. Plex is not on the radar.
-
-If Jellyfin support matters to you, [open an issue](https://github.com/KeeperD93/mediakeeper/issues) — the community is the best signal for prioritisation.
+Currently **Emby only**.
 
 ### Can I run it without an Emby server at all?
 
@@ -59,7 +57,7 @@ A typical install (small library + 20 viewers + 6 months of activity) sits betwe
 
 ### What's the resource footprint?
 
-Tested in production on a Synology DS920+ (4-core Celeron, 8 GB RAM). At idle: ~150 MB RAM, < 1% CPU. Under load (library scan, watchlist refresh, multiple sessions): peaks at 600 MB RAM, ~10% CPU. Multi-arch image runs on `linux/amd64` and `linux/arm64` (Raspberry Pi 4 / 5 work fine).
+On a 4-core Celeron NAS with 8 GB of RAM, at idle: ~150 MB RAM, < 1% CPU. Under load (library scan, watchlist refresh, multiple sessions): peaks at 600 MB RAM, ~10% CPU. Multi-arch image runs on `linux/amd64` and `linux/arm64` (Raspberry Pi 4 / 5 work fine).
 
 ### How often should I back up?
 
@@ -86,7 +84,7 @@ If you have a strong OIDC use case, open an issue.
 
 See [[Updating and channels]]. Short version:
 
-- `:latest` — most recent **stable** release. Default and recommended.
+- `:latest` — most recent **stable** release, published from v1.0.0 on. Until then, use `:beta`.
 - `:beta` — most recent **pre-release**. Bleeding edge, expect rougher edges.
 - `:vX.Y.Z` — exact, immutable. Pin this for reproducible deployments.
 

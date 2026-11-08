@@ -11,7 +11,7 @@ A detailed walkthrough for every supported deployment shape. Pick the path that 
 | Requirement | Notes |
 |---|---|
 | **Docker Engine ≥ 24** | with the Compose plugin (`docker compose`, not the legacy `docker-compose`). |
-| **A volume for `/data/`** | the embedded PostgreSQL database, logs, backups and uploads live there. Plan for ≥ 5 GB. |
+| **A volume for `/data/`** | the embedded PostgreSQL database, logs and profile pictures live there. Backups need their own host folder (`BACKUP_PATH`). Plan for ≥ 5 GB. |
 | **Port `8888/tcp` reachable** | from wherever the operator browser is. Reverse-proxy with TLS in front if you expose it on the public internet. |
 | **An Emby server (or compatible)** | reachable from inside the container. MediaKeeper does not run Emby — it talks to your existing instance. |
 | **Architecture** | `linux/amd64` or `linux/arm64`. Multi-arch image; `armv7` is **not** built. |
@@ -35,7 +35,7 @@ curl -O https://raw.githubusercontent.com/KeeperD93/mediakeeper/main/docker-comp
 
 Open `docker-compose.prod.yml`. Out of the box it ships with:
 
-- Image `ghcr.io/keeperd93/mediakeeper:latest`
+- Image `ghcr.io/keeperd93/mediakeeper:beta` (`:latest` is published from v1.0.0 on)
 - Port `8888:8888`
 - Volume `mk_data:/data` (named volume — managed by Docker)
 - `TZ=Europe/Paris`, `PUID=1024`, `PGID=100`

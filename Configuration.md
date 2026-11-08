@@ -19,7 +19,7 @@ Example of option 2:
 ```yaml
 services:
   mediakeeper:
-    image: ghcr.io/keeperd93/mediakeeper:latest
+    image: ghcr.io/keeperd93/mediakeeper:beta
     env_file: /etc/mediakeeper.env
     # ...
 ```
@@ -87,12 +87,12 @@ Optional. MediaKeeper degrades gracefully when these are missing — the corresp
 
 ## Media paths
 
-Optional. Required only if you use the Media Manager or subtitles pipeline (files-on-disk features).
+Optional, except `BACKUP_PATH`: without it, backups fail. The others are required only if you use the Media Manager or subtitles pipeline (files-on-disk features).
 
 | Variable | Example | Notes |
 |---|---|---|
 | `MEDIAKEEPER_PATH_ROOTS` | `/volume1/medias;/volume1/docker/mediakeeper/backups` | Semicolon- or comma-separated list of host paths visible to MediaKeeper. The path **must be mounted into the container at the same path** (`/volume1/medias:/volume1/medias`). Anything outside these roots is invisible to the Media Manager and the subtitles browser. |
-| `BACKUP_PATH` | `/volume1/docker/mediakeeper/backups` | Override the default backup destination. Must be a writable bind-mount visible to the container. |
+| `BACKUP_PATH` | `/volume1/docker/mediakeeper/backups` | Required for backups: there is no default destination in the container. Must be a writable host folder, mounted at the same path. |
 
 ---
 
@@ -104,7 +104,6 @@ Edge-case knobs you only set when you know why.
 |---|---|---|
 | `MK_DEBUG` | `false` | Enables verbose logging and disables a handful of production-mode boot warnings. Never in production. |
 | `MK_DISABLE_UPDATE_CHECK` | `false` | Opt out of the in-app "new version available" check. The check is also opt-out from the admin Settings, so set this only if you don't trust the admin UI to respect the toggle. |
-| `MK_DRILL_ENABLED` | `false` | Enables the backup drill test path (`/api/backup/drill`). Used by the CI and ops runbook — not for production. |
 | `DATABASE_URL` | derived from `/data/.pg_password` | Override the connection string. Useful only for multi-container deployments where the DB runs as a sibling. |
 
 ---
@@ -135,6 +134,9 @@ TMDB_API_KEY=your_tmdb_key_here
 
 # Media visible to the Media Manager
 MEDIAKEEPER_PATH_ROOTS=/volume1/medias
+
+# Backup folder on the host, mounted at the same path
+BACKUP_PATH=/volume1/docker/mediakeeper/backups
 ```
 
 For an HTTP-only LAN deployment, drop the proxy / origin lines and acknowledge the cookies trade-off:

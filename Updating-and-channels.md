@@ -15,7 +15,7 @@ How to move between MediaKeeper releases, how the image tags work, and how to ro
 | `:vX.Y.Z` | exactly that release | **never** — immutable for reproducible deployments |
 | `:X.Y` | the latest patch of the `X.Y` minor series (e.g. `:1.0`) | each patch on that minor ships |
 
-**Pick your channel once**, then update by pulling the same tag. Most operators run `:latest` (stable, recommended). Early adopters or contributors run `:beta`. Reproducible deployments (e.g. critical infrastructure) pin `:vX.Y.Z`.
+**Pick your channel once**, then update by pulling the same tag. `:latest` is published from v1.0.0 on: until then, use `:beta`. Early adopters or contributors run `:beta`. Reproducible deployments (e.g. critical infrastructure) pin `:vX.Y.Z`.
 
 ---
 
@@ -34,7 +34,7 @@ docker compose -f docker-compose.prod.yml up -d
 docker compose -f docker-compose.prod.yml logs -f --tail=200 mediakeeper
 ```
 
-The new container reuses your existing `mk_data` volume, so **settings, accounts, achievements, requests, news and uploads are preserved**. The startup runs Alembic migrations automatically — look for `alembic upgrade head` finishing without errors before you stop tailing the logs.
+The new container reuses your existing `mk_data` volume, so **settings, accounts, achievements, requests, news and uploads are preserved**. The startup runs Alembic migrations automatically — look for `Applying Alembic migrations` followed by `Starting MediaKeeper` before you stop tailing the logs.
 
 > [!IMPORTANT]
 > The `MK_DB_SCHEMA_MODE=validate` default refuses to start if the migrations did not apply. If you see a `RuntimeError: Incomplete DB schema` line, **do not switch to `create_all`** — first read [[Troubleshooting]] → *Boot fails on a missing migration*.
@@ -71,10 +71,7 @@ Then `docker compose pull && up -d`. The next pre-release will pull automaticall
     image: ghcr.io/keeperd93/mediakeeper:latest
 ```
 
-Same routine. Note that the **stable tag may be older than the beta** — the upgrade path is technically a "downgrade" of the version number, but as long as the schema migrations are compatible (they're designed to be) the data is preserved.
-
-> [!WARNING]
-> If the beta line introduced **new** schema tables/columns that the older stable doesn't have, downgrading to the stable will leave those columns unused but harmless. **Going the other way** (stable that's older than the schema on disk) is generally fine; the migrations are additive. As an operator, take a backup before any channel switch — [[Backup and restore]].
+Same routine. Only do this if the stable release is at least as new as your database: an older image refuses to start on a database migrated by a newer one. To go back, restore the backup taken before the upgrade first, see *Rolling back*. Take a backup before any channel switch — [[Backup and restore]].
 
 ---
 
@@ -102,9 +99,9 @@ Something went wrong after an upgrade? Roll back to the previous tag:
 Then `docker compose up -d`. The container restarts on the older image.
 
 > [!IMPORTANT]
-> If the failed upgrade ran new migrations, **rolling back the image alone does not roll back the schema**. The older code may then fail to start ("unexpected column", "unknown table"). The supported recovery is:
+> If the failed upgrade ran new migrations, **rolling back the image alone does not roll back the schema**. The older code will not start. The supported recovery is:
 >
-> 1. Restore the most recent `mk_data` backup (taken **before** the upgrade) — see [[Backup and restore]] → *Restore procedure*.
+> 1. Restore the most recent `mk_data` backup (taken **before** the upgrade) — see [[Backup and restore]] → *Restoring from a backup*.
 > 2. Pull the older image.
 > 3. Start.
 >
